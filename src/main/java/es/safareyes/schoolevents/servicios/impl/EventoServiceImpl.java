@@ -122,7 +122,6 @@ public class EventoServiceImpl implements EventoService {
     }
 
     // 6. BUSCAR UN EVENTO POR SU ID
-    // 6. BUSCAR UN EVENTO POR SU ID
     @Override
     @Transactional(readOnly = true)
     public EventoResponse buscarPorId(Integer id) {
@@ -143,7 +142,7 @@ public class EventoServiceImpl implements EventoService {
                 Inscripcion.estadoinscripcion.CONFIRMADA
         );
 
-        // Calcular las plazas libres
+        // Calcular las plazas libres (int convierte las confirmadas de long a int)
         int plazasLibres = aforoMaximo - (int) confirmadas;
 
         // Convertir el evento a DTO
