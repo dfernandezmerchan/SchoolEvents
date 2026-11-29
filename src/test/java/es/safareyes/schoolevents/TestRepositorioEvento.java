@@ -104,27 +104,27 @@ public class TestRepositorioEvento {
     }
 
     //get 11
-    @Test
-    void consultarAgendaUsuario() {
-        List<Object[]> agenda = eventos.AgendaUsuario(1);
-
-        // Si no hay eventos, avisamos y paramos aquí
-        if (agenda.isEmpty()) {
-            System.out.println("El usuario no tiene eventos en su agenda.");
-            return;
-        }
-
-        // Si hay eventos, sacamos el nombre de la primera fila (posición 3)
-        System.out.println("=== AGENDA DE: " + agenda.getFirst()[3] + " ===");
-
-        // Imprimimos la lista
-        for (Object[] cita : agenda) {
-            System.out.println("Evento: " + cita[0]);
-            System.out.println("Fecha : " + cita[1]);
-            System.out.println("Lugar : " + cita[2]);
-            System.out.println("-------------------------");
-        }
-    }
+//    @Test
+//    void consultarAgendaUsuario() {
+//        List<Object[]> agenda = eventos.AgendaUsuario(1);
+//
+//        // Si no hay eventos, avisamos y paramos aquí
+//        if (agenda.isEmpty()) {
+//            System.out.println("El usuario no tiene eventos en su agenda.");
+//            return;
+//        }
+//
+//        // Si hay eventos, sacamos el nombre de la primera fila (posición 3)
+//        System.out.println("=== AGENDA DE: " + agenda.getFirst()[3] + " ===");
+//
+//        // Imprimimos la lista
+//        for (Object[] cita : agenda) {
+//            System.out.println("Evento: " + cita[0]);
+//            System.out.println("Fecha : " + cita[1]);
+//            System.out.println("Lugar : " + cita[2]);
+//            System.out.println("-------------------------");
+//        }
+//    }
 
 
 

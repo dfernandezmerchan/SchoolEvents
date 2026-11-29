@@ -1,6 +1,5 @@
 package es.safareyes.schoolevents.repositorios;
 
-import es.safareyes.schoolevents.dto.response.agendausuario.agendausuarioproyeccion;
 import es.safareyes.schoolevents.modelos.Evento;
 import jakarta.persistence.Tuple;
 import org.springframework.data.domain.Page;
@@ -67,19 +66,19 @@ public interface IEventoRepository extends JpaRepository<Evento, Integer> {
 
     //get 11
     @Query(value = """
-    SELECT 
-        e.titulo AS titulo,
-        e.fechaini AS fechaini,
-        l.nombre AS lugarNombre,
-        u.nombre AS nombreUsuario 
-    FROM evento e
-    INNER JOIN inscripcion i ON e.id = i.evento_id
-    LEFT JOIN lugar l ON e.id_lugar = l.id
-    INNER JOIN usuario u ON i.usuario_id = u.id 
-    WHERE i.usuario_id = :usuarioId
-    ORDER BY e.fechaini ASC
-    """, nativeQuery = true)
-    List<agendausuarioproyeccion> AgendaUsuario(@Param("usuarioId") Integer usuarioId);
+        SELECT 
+            e.titulo,
+            e.fechaini,
+            l.nombre AS lugarNombre,
+            u.nombre AS nombreUsuario 
+        FROM evento e
+        INNER JOIN inscripcion i ON e.id = i.evento_id
+        LEFT JOIN lugar l ON e.id_lugar = l.id
+        INNER JOIN usuario u ON i.usuario_id = u.id 
+        WHERE i.usuario_id = :usuarioId
+        ORDER BY e.fechaini ASC
+        """, nativeQuery = true)
+    List<Object[]> AgendaUsuario(@Param("usuarioId") Integer usuarioId);
 
 
     //busca eventos solapados
