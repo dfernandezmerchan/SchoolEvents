@@ -30,7 +30,7 @@ public class EventoController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
 
-        List<EventoResponse> eventos = eventoService.listarTodas();
+        List<EventoResponse> eventos = eventoService.listarTodas(page, size);
 
         return ResponseEntity.ok(eventos);
     }

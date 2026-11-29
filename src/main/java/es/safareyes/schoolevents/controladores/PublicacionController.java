@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/publicacion")
+@RequestMapping("/api/v1/publicacion")
 @AllArgsConstructor
 public class PublicacionController {
 

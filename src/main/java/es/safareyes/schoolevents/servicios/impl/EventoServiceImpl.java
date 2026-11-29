@@ -13,7 +13,9 @@ import es.safareyes.schoolevents.servicios.EventoService;
 import es.safareyes.schoolevents.servicios.NotificacionService;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -37,12 +39,15 @@ public class EventoServiceImpl implements EventoService {
     // 1. LISTAR TODAS LAS PUBLICACIONES / EVENTOS
     @Override
     @Transactional(readOnly = true)
-    public List<EventoResponse> listarTodas() {
+    public List<EventoResponse> listarTodas(int page, int size) {
 
-        List<Evento> listaEntidades = eventoRepository.findAll();
+        Pageable pageable = PageRequest.of(page, size);
+
+        Page<Evento> pagina = eventoRepository.findAll(pageable);
+
         List<EventoResponse> listaRespuestas = new ArrayList<>();
 
-        for (Evento evento : listaEntidades) {
+        for (Evento evento : pagina.getContent()) {
             EventoResponse dto = eventoMapper.aResponse(evento);
             listaRespuestas.add(dto);
         }
@@ -504,4 +509,24 @@ public class EventoServiceImpl implements EventoService {
 
         eventoRepository.deleteById(id);
     }
+
+    @Override
+    @Scheduled(fixedRate = 60000)
+    @Transactional
+    public void finalizarEventos() {
+
+        List<Evento> eventos = eventoRepository.findAll();
+
+        LocalDateTime ahora = LocalDateTime.now();
+
+        for (Evento evento : eventos) {
+
+            if (evento.getEstado() == Evento.estadoevento.PUBLICADO
+                    && evento.getFechafin().isBefore(ahora)) {
+
+                evento.setEstado(Evento.estadoevento.FINALIZADO);
+            }
+        }
+    }
+
 }

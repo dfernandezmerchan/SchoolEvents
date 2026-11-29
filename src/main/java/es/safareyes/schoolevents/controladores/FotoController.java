@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/fotos")
+@RequestMapping("/api/v1/fotos")
 @AllArgsConstructor
 public class FotoController {
 

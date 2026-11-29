@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/lugares")
+@RequestMapping("/api/v1/lugares")
 @AllArgsConstructor
 public class LugarController {
 
