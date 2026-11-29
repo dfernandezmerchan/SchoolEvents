@@ -2,6 +2,8 @@ package es.safareyes.schoolevents.repositorios;
 
 import es.safareyes.schoolevents.modelos.Evento;
 import jakarta.persistence.Tuple;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -16,9 +18,13 @@ import java.util.List;
 @Repository
 public interface IEventoRepository extends JpaRepository<Evento, Integer> {
 
-    //FILTRAR POR CATEGORIA
+    //FILTRAR POR CATEGORIA y estado
+
     @EntityGraph(attributePaths = {"categoria", "cursos", "lugar", "organizador"})
-    List<Evento> findByCategoria_NombreOrderByFechainiAsc(String categoria);
+    Page<Evento> findByCategoria_IdAndEstadoOrderByFechainiAsc(
+            Integer categoria_id,
+            Evento.estadoevento estado,
+            Pageable pageable);
 
     //FILTRAR POR Curso
 
@@ -41,7 +47,6 @@ public interface IEventoRepository extends JpaRepository<Evento, Integer> {
     @EntityGraph(attributePaths = {"categoria"})
     List<Evento> findByEstadoInAndFechainiBetweenOrderByFechainiAsc(
             List<Evento.estadoevento> estados, LocalDateTime desde, LocalDateTime hasta);
-
 
     //filtrar eventos por la id y que deuvelva lugar requisitos plazas libres y cursos
     @Query(value = """
@@ -75,5 +80,33 @@ public interface IEventoRepository extends JpaRepository<Evento, Integer> {
         """, nativeQuery = true)
     List<Object[]> AgendaUsuario(@Param("usuarioId") Integer usuarioId);
 
+
+    //busca eventos solapados
+    @Query("""
+    SELECT e FROM Evento e
+    WHERE e.lugar.id = :lugarId
+    AND e.estado <> es.safareyes.schoolevents.modelos.Evento.estadoevento.CANCELADO
+    AND e.fechaini < :fechaFin
+    AND e.fechafin > :fechaInicio
+""")
+    List<Evento> buscarEventosSolapados(
+            @Param("lugarId") Integer lugarId,
+            @Param("fechaInicio") LocalDateTime fechaInicio,
+            @Param("fechaFin") LocalDateTime fechaFin
+    );
+
+
+    @EntityGraph(attributePaths = {"categoria", "cursos", "lugar", "organizador"})
+    Page<Evento> findByCategoria_IdOrderByFechainiAsc(
+            Integer idcategoria,
+            Pageable pageable);
+
+    @EntityGraph(attributePaths = {"categoria", "cursos", "lugar", "organizador"})
+    Page<Evento> findByEstadoOrderByFechainiAsc(
+            Evento.estadoevento estado,
+            Pageable pageable);
+
+    @EntityGraph(attributePaths = {"categoria", "cursos", "lugar", "organizador"})
+    Page<Evento> findAllByOrderByFechainiAsc(Pageable pageable);
 
 }
