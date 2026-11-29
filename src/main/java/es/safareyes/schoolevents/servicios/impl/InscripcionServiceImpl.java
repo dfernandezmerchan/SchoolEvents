@@ -13,6 +13,8 @@ import es.safareyes.schoolevents.repositorios.*;
 import es.safareyes.schoolevents.servicios.InscripcionService;
 import es.safareyes.schoolevents.servicios.NotificacionService;
 import lombok.AllArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -204,13 +206,29 @@ public class InscripcionServiceImpl implements InscripcionService {
     // 4. agenda usuario
     @Override
     @Transactional(readOnly = true)
-    public List<InscripcionResponse> agendaUsuario(Integer idUsuario) {
+    public List<InscripcionResponse> agendaUsuario(
+            Integer idUsuario,
+            Evento.estadoevento estado) {
 
-        if(!usuarioRepository.existsById(idUsuario)) {
-            throw new RecursoNoEncontradoException("No se ha encontrad ningún usuario con id " + idUsuario);
+        if (!usuarioRepository.existsById(idUsuario)) {
+            throw new RecursoNoEncontradoException(
+                    "No se ha encontrado ningún usuario con id " + idUsuario
+            );
         }
 
-        List<Inscripcion> listaEntidades = inscripcionRepository.findByUsuarioId(idUsuario);
+        List<Inscripcion> listaEntidades;
+
+        // Si no se indica estado, mostramos todos los eventos
+        if (estado == null) {
+            listaEntidades = inscripcionRepository.findByUsuarioId(idUsuario);
+        } else {
+            // Si se indica estado, filtramos por el estado del evento
+            listaEntidades =
+                    inscripcionRepository.findByUsuarioIdAndEventoEstado(
+                            idUsuario,
+                            estado
+                    );
+        }
 
         List<InscripcionResponse> listaRespuestas = new ArrayList<>();
 
@@ -249,31 +267,35 @@ public class InscripcionServiceImpl implements InscripcionService {
 
 
     @Override
-    public List<InscripcionResponse> listarConfirmados(Integer eventoId) {
+    @Transactional(readOnly = true)
+    public Page<InscripcionResponse> listarConfirmados(
+            Integer eventoId,
+            Pageable pageable) {
 
-        List<Inscripcion> inscripciones =
+        Page<Inscripcion> inscripciones =
                 inscripcionRepository.findByEventoIdAndEstado(
                         eventoId,
-                        Inscripcion.estadoinscripcion.CONFIRMADA
+                        Inscripcion.estadoinscripcion.CONFIRMADA,
+                        pageable
                 );
 
-        return inscripciones.stream()
-                .map(inscripcionMapper::aResponse)
-                .toList();
+        return inscripciones.map(inscripcionMapper::aResponse);
     }
 
     @Override
-    public List<InscripcionResponse> listarEnEspera(Integer eventoId) {
+    @Transactional(readOnly = true)
+    public Page<InscripcionResponse> listarEnEspera(
+            Integer eventoId,
+            Pageable pageable) {
 
-        List<Inscripcion> inscripciones =
+        Page<Inscripcion> inscripciones =
                 inscripcionRepository.findByEventoIdAndEstado(
                         eventoId,
-                        Inscripcion.estadoinscripcion.EN_ESPERA
+                        Inscripcion.estadoinscripcion.EN_ESPERA,
+                        pageable
                 );
 
-        return inscripciones.stream()
-                .map(inscripcionMapper::aResponse)
-                .toList();
+        return inscripciones.map(inscripcionMapper::aResponse);
     }
 
 }

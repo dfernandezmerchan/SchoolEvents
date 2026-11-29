@@ -5,9 +5,12 @@ import es.safareyes.schoolevents.dto.response.InformeParticipacion.InformePartic
 import es.safareyes.schoolevents.dto.response.InscripcionResponse;
 import es.safareyes.schoolevents.dto.response.ParticipacionCursoResponse;
 import es.safareyes.schoolevents.dto.response.ParticipacionInformeResponse;
+import es.safareyes.schoolevents.modelos.Evento;
 import es.safareyes.schoolevents.servicios.InscripcionService;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -59,10 +62,11 @@ public class InscripcionController {
     // LISTAR INSCRIPCIONES DE UN USUARIO
     @GetMapping("/usuario/{usuarioId}")
     public ResponseEntity<List<InscripcionResponse>> agendaUsuario(
-            @PathVariable Integer usuarioId) {
+            @PathVariable Integer usuarioId,
+            @RequestParam(required = false) Evento.estadoevento tipo) {
 
         List<InscripcionResponse> inscripciones =
-                inscripcionService.agendaUsuario(usuarioId);
+                inscripcionService.agendaUsuario(usuarioId, tipo);
 
         return ResponseEntity.ok(inscripciones);
     }
@@ -126,20 +130,22 @@ public class InscripcionController {
     }
 
     @GetMapping("/evento/{eventoId}/confirmados")
-    public ResponseEntity<List<InscripcionResponse>> listarConfirmados(
-            @PathVariable Integer eventoId) {
+    public ResponseEntity<Page<InscripcionResponse>> listarConfirmados(
+            @PathVariable Integer eventoId,
+            Pageable pageable) {
 
         return ResponseEntity.ok(
-                inscripcionService.listarConfirmados(eventoId)
+                inscripcionService.listarConfirmados(eventoId, pageable)
         );
     }
 
     @GetMapping("/evento/{eventoId}/espera")
-    public ResponseEntity<List<InscripcionResponse>> listarEnEspera(
-            @PathVariable Integer eventoId) {
+    public ResponseEntity<Page<InscripcionResponse>> listarEnEspera(
+            @PathVariable Integer eventoId,
+            Pageable pageable) {
 
         return ResponseEntity.ok(
-                inscripcionService.listarEnEspera(eventoId)
+                inscripcionService.listarEnEspera(eventoId, pageable)
         );
     }
 }

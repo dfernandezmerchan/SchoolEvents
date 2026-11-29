@@ -1,7 +1,10 @@
 package es.safareyes.schoolevents.repositorios;
 
 import es.safareyes.schoolevents.dto.response.InformeParticipacion.InformeParticipacionResponse;
+import es.safareyes.schoolevents.modelos.Evento;
 import es.safareyes.schoolevents.modelos.Inscripcion;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -19,13 +22,20 @@ public interface IInscripcionRepository extends JpaRepository<Inscripcion, Integ
     List<Inscripcion> findByEventoId(Integer eventoId);
 
     @EntityGraph(attributePaths = {"usuario", "evento"})
-    List<Inscripcion> findByEventoIdAndEstado(
+    Page<Inscripcion> findByEventoIdAndEstado(
             Integer eventoId,
-            Inscripcion.estadoinscripcion estado
+            Inscripcion.estadoinscripcion estado,
+            Pageable pageable
     );
 
     @EntityGraph(attributePaths = {"evento", "evento.lugar", "evento.categoria"})
     List<Inscripcion> findByUsuarioId(Integer usuarioId);
+
+    @EntityGraph(attributePaths = {"evento", "evento.lugar", "evento.categoria"})
+    List<Inscripcion> findByUsuarioIdAndEventoEstado(
+            Integer usuarioId,
+            Evento.estadoevento estado
+    );
 
     Optional<Inscripcion> findByEventoIdAndUsuarioId(Integer eventoId, Integer usuarioId);
 
