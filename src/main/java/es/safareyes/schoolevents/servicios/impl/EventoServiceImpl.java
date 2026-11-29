@@ -35,16 +35,7 @@ public class EventoServiceImpl implements EventoService {
     private ICursoRepository cursoRepository;
     private CambioEventoService cambioEventoService;
     private NotificacionService notificacionService;
-
-    // 1. LISTAR TODAS LAS PUBLICACIONES / EVENTOS
-    @Override
-    @Transactional(readOnly = true)
-    public Page<EventoResponse> listarTodas(Pageable pageable) {
-
-        Page<Evento> pagina = eventoRepository.findAll(pageable);
-
-        return pagina.map(evento -> eventoMapper.aResponse(evento));
-    }
+    private IInscripcionRepository inscripcionRepository;
 
     // 2. LISTAR EVENTOS CON FILTRO D CATEGORIA Y/O ESTADO
     @Override
@@ -131,6 +122,7 @@ public class EventoServiceImpl implements EventoService {
     }
 
     // 6. BUSCAR UN EVENTO POR SU ID
+    // 6. BUSCAR UN EVENTO POR SU ID
     @Override
     @Transactional(readOnly = true)
     public EventoResponse buscarPorId(Integer id) {
@@ -138,11 +130,40 @@ public class EventoServiceImpl implements EventoService {
         Evento evento = eventoRepository.findById(id).orElse(null);
 
         if (evento == null) {
-            throw new RecursoNoEncontradoException("No existe ningún evento con el ID: " + id);
+            throw new RecursoNoEncontradoException(
+                    "No existe ningún evento con el ID: " + id);
         }
 
+        // Obtener el aforo máximo del lugar
+        int aforoMaximo = evento.getLugar().getAforomaximo();
+
+        // Contar las inscripciones confirmadas
+        long confirmadas = inscripcionRepository.countByEventoIdAndEstado(
+                id,
+                Inscripcion.estadoinscripcion.CONFIRMADA
+        );
+
+        // Calcular las plazas libres
+        int plazasLibres = aforoMaximo - (int) confirmadas;
+
+        // Convertir el evento a DTO
         EventoResponse dto = eventoMapper.aResponse(evento);
-        return dto;
+
+        // Devolver el DTO incluyendo las plazas libres
+        return new EventoResponse(
+                dto.id(),
+                dto.titulo(),
+                dto.descripcion(),
+                dto.fechaini(),
+                dto.fechafin(),
+                dto.fechalimite(),
+                dto.estado(),
+                dto.lugar(),
+                dto.categoria(),
+                dto.organizador(),
+                dto.cursos(),
+                plazasLibres
+        );
     }
 
     // 7. CREAR UN NUEVO EVENTO

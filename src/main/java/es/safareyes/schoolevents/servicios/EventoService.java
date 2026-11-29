@@ -12,7 +12,6 @@ import java.util.List;
 public interface EventoService {
 
     // 1. Consultas y lecturas
-    Page<EventoResponse> listarTodas(Pageable pageable);
     EventoResponse buscarPorId(Integer id);
 
     Page<EventoResponse> listarConFiltros(Integer categoria, Evento.estadoevento estado, Pageable pageable);

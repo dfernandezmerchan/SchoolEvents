@@ -58,5 +58,8 @@ public interface IInscripcionRepository extends JpaRepository<Inscripcion, Integ
 
 
 
+
+
+
 }
 

@@ -18,5 +18,8 @@ public record EventoResponse(
         String lugar,        // Ejemplo: "Salón de Actos"
         String categoria,    // Ejemplo: "Deportes"
         String organizador,  // Ejemplo: "Juan Pérez"
-        Set<String> cursos   // Ejemplo: ["1º DAM", "2º DAW"]
+        Set<String> cursos,   // Ejemplo: ["1º DAM", "2º DAW"]
+
+        Integer plazasLibres
+
 ) {}

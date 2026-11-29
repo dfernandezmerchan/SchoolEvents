@@ -22,19 +22,9 @@ public class EventoController {
 
     private EventoService eventoService;
 
-    //GET  - consultar todos los eventos paginados
-    // GET /api/v1/eventos
-    @GetMapping
-    public ResponseEntity<Page<EventoResponse>> listarEventos(Pageable pageable) {
-
-        Page<EventoResponse> eventos = eventoService.listarTodas(pageable);
-
-        return ResponseEntity.ok(eventos);
-    }
-
     //listar con filtros
     // 1. GET /api/v1/eventos/filtros?categoriaId=2&estado=PUBLICADO
-    @GetMapping("/filtros")
+    @GetMapping
     public ResponseEntity<Page<EventoResponse>> listarEventosFiltros(
             @RequestParam(required = false) Integer categoriaId,
             @RequestParam(required = false) Evento.estadoevento estado,
