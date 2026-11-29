@@ -14,6 +14,8 @@ import es.safareyes.schoolevents.repositorios.INotificacionRepository;
 import es.safareyes.schoolevents.repositorios.IUsuarioRepository;
 import es.safareyes.schoolevents.servicios.NotificacionService;
 import lombok.AllArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -51,21 +53,32 @@ public class NotificacionServiceImpl implements NotificacionService {
     // 2. LISTAR NOTIFICACIONES POR USUARIO
     @Override
     @Transactional(readOnly = true)
-    public List<NotificacionResponse> listarPorUsuario(Integer usuarioId) {
+    public Page<NotificacionResponse> listarPorUsuario(
+            Integer usuarioId,
+            Boolean leida,
+            Pageable pageable) {
 
-        if(!usuarioRepository.existsById(usuarioId)) {
-            throw new RecursoNoEncontradoException("No se ha podido encontrar al usuario " + usuarioId);
+        if (!usuarioRepository.existsById(usuarioId)) {
+            throw new RecursoNoEncontradoException(
+                    "No se ha podido encontrar al usuario " + usuarioId
+            );
         }
 
-        List<Notificacion> listaEntidades = notificacionRepository.findByUsuarioId(usuarioId);
-        List<NotificacionResponse> listaRespuestas = new ArrayList<>();
+        Page<Notificacion> notificaciones;
 
-        for (Notificacion notificacion : listaEntidades) {
-            NotificacionResponse dto = notificacionMapper.aResponse(notificacion);
-            listaRespuestas.add(dto);
+        // Si no se indica si está leída, mostramos todas
+        if (leida == null) {
+            notificaciones = notificacionRepository.findByUsuarioId(
+                    usuarioId, pageable
+            );
+        } else {
+            // Si se indica, filtramos por leída o no leída
+            notificaciones = notificacionRepository.findByUsuarioIdAndLeida(
+                    usuarioId, leida, pageable
+            );
         }
 
-        return listaRespuestas;
+        return notificaciones.map(notificacionMapper::aResponse);
     }
 
     // 3. BUSCAR NOTIFICACIÓN POR ID

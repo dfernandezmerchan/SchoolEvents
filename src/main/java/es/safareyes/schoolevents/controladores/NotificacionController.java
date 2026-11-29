@@ -5,6 +5,8 @@ import es.safareyes.schoolevents.dto.response.NotificacionResponse;
 import es.safareyes.schoolevents.servicios.NotificacionService;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -30,13 +32,18 @@ public class NotificacionController {
 
     // LISTAR NOTIFICACIONES DE UN USUARIO
     @GetMapping("/usuario/{usuarioId}")
-    public ResponseEntity<List<NotificacionResponse>> listarPorUsuario(
-            @PathVariable Integer usuarioId) {
+    public ResponseEntity<Page<NotificacionResponse>> listarPorUsuario(
+            @PathVariable Integer usuarioId,
+            @RequestParam(required = false) Boolean leida,
+            Pageable pageable) {
 
-        List<NotificacionResponse> notificaciones =
-                notificacionService.listarPorUsuario(usuarioId);
-
-        return ResponseEntity.ok(notificaciones);
+        return ResponseEntity.ok(
+                notificacionService.listarPorUsuario(
+                        usuarioId,
+                        leida,
+                        pageable
+                )
+        );
     }
 
     // BUSCAR UNA NOTIFICACIÓN POR ID
