@@ -21,7 +21,10 @@ public interface IEventoRepository extends JpaRepository<Evento, Integer> {
     //FILTRAR POR CATEGORIA y estado
 
     @EntityGraph(attributePaths = {"categoria", "cursos", "lugar", "organizador"})
-    List<Evento> findByCategoria_IdAndEstadoOrderByFechainiAsc(Integer categoria_id, Evento.estadoevento estado);
+    Page<Evento> findByCategoria_IdAndEstadoOrderByFechainiAsc(
+            Integer categoria_id,
+            Evento.estadoevento estado,
+            Pageable pageable);
 
     //FILTRAR POR Curso
 
@@ -93,11 +96,17 @@ public interface IEventoRepository extends JpaRepository<Evento, Integer> {
     );
 
 
-    List<Evento> findByCategoria_IdOrderByFechainiAsc(Integer idcategoria);
+    @EntityGraph(attributePaths = {"categoria", "cursos", "lugar", "organizador"})
+    Page<Evento> findByCategoria_IdOrderByFechainiAsc(
+            Integer idcategoria,
+            Pageable pageable);
 
-    List<Evento> findByEstadoOrderByFechainiAsc(Evento.estadoevento estado);
+    @EntityGraph(attributePaths = {"categoria", "cursos", "lugar", "organizador"})
+    Page<Evento> findByEstadoOrderByFechainiAsc(
+            Evento.estadoevento estado,
+            Pageable pageable);
 
-    List<Evento> findAllByOrderByFechainiAsc();
-
+    @EntityGraph(attributePaths = {"categoria", "cursos", "lugar", "organizador"})
+    Page<Evento> findAllByOrderByFechainiAsc(Pageable pageable);
 
 }

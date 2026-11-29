@@ -7,7 +7,6 @@ import es.safareyes.schoolevents.servicios.EventoService;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -26,11 +25,9 @@ public class EventoController {
     //GET  - consultar todos los eventos paginados
     // GET /api/v1/eventos
     @GetMapping
-    public ResponseEntity<List<EventoResponse>> listarEventos(
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
+    public ResponseEntity<Page<EventoResponse>> listarEventos(Pageable pageable) {
 
-        List<EventoResponse> eventos = eventoService.listarTodas(page, size);
+        Page<EventoResponse> eventos = eventoService.listarTodas(pageable);
 
         return ResponseEntity.ok(eventos);
     }
@@ -38,13 +35,12 @@ public class EventoController {
     //listar con filtros
     // 1. GET /api/v1/eventos/filtros?categoriaId=2&estado=PUBLICADO
     @GetMapping("/filtros")
-    public ResponseEntity<List<EventoResponse>> listarEventosFiltros(
+    public ResponseEntity<Page<EventoResponse>> listarEventosFiltros(
             @RequestParam(required = false) Integer categoriaId,
             @RequestParam(required = false) Evento.estadoevento estado,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
+            Pageable pageable) {
 
-        List<EventoResponse> eventos = eventoService.listarConFiltros(categoriaId,estado);
+        Page<EventoResponse> eventos = eventoService.listarConFiltros(categoriaId, estado, pageable);
         return ResponseEntity.ok(eventos);
     }
 

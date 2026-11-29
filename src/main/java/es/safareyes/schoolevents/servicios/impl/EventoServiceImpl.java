@@ -39,57 +39,44 @@ public class EventoServiceImpl implements EventoService {
     // 1. LISTAR TODAS LAS PUBLICACIONES / EVENTOS
     @Override
     @Transactional(readOnly = true)
-    public List<EventoResponse> listarTodas(int page, int size) {
-
-        Pageable pageable = PageRequest.of(page, size);
+    public Page<EventoResponse> listarTodas(Pageable pageable) {
 
         Page<Evento> pagina = eventoRepository.findAll(pageable);
 
-        List<EventoResponse> listaRespuestas = new ArrayList<>();
-
-        for (Evento evento : pagina.getContent()) {
-            EventoResponse dto = eventoMapper.aResponse(evento);
-            listaRespuestas.add(dto);
-        }
-
-        return listaRespuestas;
+        return pagina.map(evento -> eventoMapper.aResponse(evento));
     }
 
     // 2. LISTAR EVENTOS CON FILTRO D CATEGORIA Y/O ESTADO
     @Override
     @Transactional(readOnly = true)
-    public List<EventoResponse> listarConFiltros(
+    public Page<EventoResponse> listarConFiltros(
             Integer idcategoria,
-            Evento.estadoevento estado) {
+            Evento.estadoevento estado,
+            Pageable pageable) {
 
-        List<Evento> listaEntidades;
+        Page<Evento> pagina;
 
         if (idcategoria != null && estado != null) {
 
-            listaEntidades = eventoRepository.findByCategoria_IdAndEstadoOrderByFechainiAsc(
-                            idcategoria, estado);
+            pagina = eventoRepository.findByCategoria_IdAndEstadoOrderByFechainiAsc(
+                    idcategoria, estado, pageable);
 
         } else if (idcategoria != null) {
 
-            listaEntidades = eventoRepository.findByCategoria_IdOrderByFechainiAsc(idcategoria);
+            pagina = eventoRepository.findByCategoria_IdOrderByFechainiAsc(
+                    idcategoria, pageable);
 
         } else if (estado != null) {
 
-            listaEntidades = eventoRepository.findByEstadoOrderByFechainiAsc(estado);
+            pagina = eventoRepository.findByEstadoOrderByFechainiAsc(
+                    estado, pageable);
 
         } else {
 
-            listaEntidades = eventoRepository.findAllByOrderByFechainiAsc();
+            pagina = eventoRepository.findAllByOrderByFechainiAsc(pageable);
         }
 
-        List<EventoResponse> listaRespuestas = new ArrayList<>();
-
-        for (Evento evento : listaEntidades) {
-            EventoResponse dto = eventoMapper.aResponse(evento);
-            listaRespuestas.add(dto);
-        }
-
-        return listaRespuestas;
+        return pagina.map(evento -> eventoMapper.aResponse(evento));
     }
 
     // 3. BUSCAR EVENTOS POR TÍTULO

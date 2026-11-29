@@ -12,10 +12,10 @@ import java.util.List;
 public interface EventoService {
 
     // 1. Consultas y lecturas
-    List<EventoResponse> listarTodas(int page, int size);
+    Page<EventoResponse> listarTodas(Pageable pageable);
     EventoResponse buscarPorId(Integer id);
 
-    List<EventoResponse> listarConFiltros(Integer categoria, Evento.estadoevento estado);
+    Page<EventoResponse> listarConFiltros(Integer categoria, Evento.estadoevento estado, Pageable pageable);
 
     List<EventoResponse> buscarPorTitulo(String titulo);
     List<EventoResponse> buscarEntreFechas(LocalDateTime desde, LocalDateTime hasta);
