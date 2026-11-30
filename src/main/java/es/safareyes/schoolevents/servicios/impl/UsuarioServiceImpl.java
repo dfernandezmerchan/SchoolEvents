@@ -64,6 +64,10 @@ public class UsuarioServiceImpl implements UsuarioService {
         // DTO -> Entidad
         Usuario nuevoUsuario = usuarioMapper.aEntidad(request);
 
+        if (request.rol() == null) {
+            nuevoUsuario.setRol(Usuario.Rol.ESTUDIANTE);
+        }
+
         // Si la petición viene con idCurso, buscamos la entidad Curso en PostgreSQL
         if (request.idCurso() != null) {
             Curso cursoEncontrado = cursoRepository.findById(request.idCurso()).orElse(null);

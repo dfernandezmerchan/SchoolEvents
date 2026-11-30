@@ -1,5 +1,7 @@
 package es.safareyes.schoolevents.dto.response;
 
+import es.safareyes.schoolevents.modelos.Usuario;
+
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -12,6 +14,7 @@ public record UsuarioResponse(
         String username,
         LocalDate fechanac,
         LocalDateTime fechains,
+        Usuario.Rol rol,
 
         // Dato aplanado de la relación con Curso
         String curso // Muestra el nombre del curso (ej: "2º DAW")

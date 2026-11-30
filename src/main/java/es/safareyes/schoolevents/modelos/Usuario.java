@@ -47,6 +47,11 @@ public class Usuario {
     @Column (name = "fechains")
     private LocalDateTime fechains;
 
+    public enum Rol{ESTUDIANTE, ORGANIZADOR , ADMINISTRADOR};
+    @Enumerated(EnumType.ORDINAL)
+    @Column(name = "rol")
+    private Usuario.Rol rol;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "curso_id") //esta es la columna que une
     private Curso curso; //establecer relacion con otra tabla

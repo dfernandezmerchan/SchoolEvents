@@ -1,5 +1,6 @@
 package es.safareyes.schoolevents.dto.request;
 
+import es.safareyes.schoolevents.modelos.Usuario;
 import jakarta.validation.constraints.*;
 import java.time.LocalDate;
 
@@ -29,6 +30,8 @@ public record   UsuarioRequest(
 
         @Past(message = "La fecha de nacimiento debe ser una fecha del pasado")
         LocalDate fechanac,
+
+        Usuario.Rol rol,
 
         // Relación con el curso (recibimos solo su ID)
         Integer idCurso
