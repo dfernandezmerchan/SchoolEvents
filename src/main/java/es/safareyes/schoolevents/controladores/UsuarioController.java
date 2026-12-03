@@ -1,10 +1,9 @@
 package es.safareyes.schoolevents.controladores;
 
-import es.safareyes.schoolevents.dto.request.LugarRequest;
+import es.safareyes.schoolevents.dto.request.LoginRequest;
 import es.safareyes.schoolevents.dto.request.UsuarioRequest;
-import es.safareyes.schoolevents.dto.response.LugarResponse;
+import es.safareyes.schoolevents.dto.response.TokenResponse;
 import es.safareyes.schoolevents.dto.response.UsuarioResponse;
-import es.safareyes.schoolevents.servicios.LugarService;
 import es.safareyes.schoolevents.servicios.UsuarioService;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -20,6 +19,19 @@ import java.util.List;
 public class UsuarioController {
 
     private UsuarioService usuarioService;
+
+    //REGISTRO
+    @PostMapping("/registro")
+    public void registrarUsuario(UsuarioRequest request) {
+        usuarioService.registrarUsuario(request);
+    }
+
+    //LOGIN
+    @PostMapping("/login")
+    public TokenResponse login(LoginRequest request){
+        return usuarioService.login(request);
+    }
+
 
     // 1. OBTERNER TODOS LOS USUARIOS
     @GetMapping

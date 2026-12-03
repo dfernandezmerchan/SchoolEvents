@@ -1,18 +1,29 @@
 package es.safareyes.schoolevents.servicios.impl;
 
 import es.safareyes.schoolevents.Errores.RecursoNoEncontradoException;
+import es.safareyes.schoolevents.Errores.ReglaNegocioException;
+import es.safareyes.schoolevents.dto.request.LoginRequest;
 import es.safareyes.schoolevents.dto.request.UsuarioRequest;
+import es.safareyes.schoolevents.dto.response.TokenResponse;
 import es.safareyes.schoolevents.dto.response.UsuarioResponse;
 import es.safareyes.schoolevents.mapper.UsuarioMapper;
 import es.safareyes.schoolevents.modelos.Curso;
 import es.safareyes.schoolevents.modelos.Usuario;
 import es.safareyes.schoolevents.repositorios.ICursoRepository;
 import es.safareyes.schoolevents.repositorios.IUsuarioRepository;
+import es.safareyes.schoolevents.security.JWTService;
 import es.safareyes.schoolevents.servicios.UsuarioService;
+import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -20,9 +31,53 @@ import java.util.List;
 @AllArgsConstructor
 public class UsuarioServiceImpl implements UsuarioService {
 
+    private final PasswordEncoder passwordEncoder;
     private IUsuarioRepository usuarioRepository;
     private ICursoRepository cursoRepository;
     private UsuarioMapper usuarioMapper;
+    private JWTService jwtService;
+
+    //REGISTRAR USUARIO
+    public void registrarUsuario(@Valid @RequestBody UsuarioRequest request){
+
+        if(usuarioRepository.existsByUsernameEqualsIgnoreCase(request.username())) {
+            throw new ReglaNegocioException("Ya hay un usuario con ese nombre");
+        }
+
+        Usuario nuevoUsuario = usuarioMapper.aEntidad(request);
+        //esto codifica la contraseña que introduce el usuario
+        nuevoUsuario.setPassword(passwordEncoder.encode(request.password()));
+        nuevoUsuario.setRol(Usuario.Rol.ESTUDIANTE);
+        nuevoUsuario.setFechains(LocalDateTime.now());
+
+        usuarioRepository.save(nuevoUsuario);
+
+    }
+
+    //login
+    public TokenResponse login(LoginRequest request){
+
+        Usuario usuario = usuarioRepository.findUsuarioByUsernameEqualsIgnoreCase(request.username());
+
+        if(usuario != null){
+            //comprobar que las contraseñas coinciden
+            if(passwordEncoder.matches(request.password(), usuario.getPassword())){
+
+                String token = jwtService.generar(usuario);
+
+                return new TokenResponse(token);
+
+            } else{
+                return new TokenResponse("Las contraseñas no coinciden");
+            }
+
+        }
+
+        return new TokenResponse("No se ha podido generar el Token");
+
+    }
+
+
 
     // 1. LISTAR TODOS
     @Override
@@ -142,5 +197,10 @@ public class UsuarioServiceImpl implements UsuarioService {
         }
 
         usuarioRepository.deleteById(id);
+    }
+
+    @Override
+    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
+        return usuarioRepository.findUsuarioByUsernameEqualsIgnoreCase(username);
     }
 }
