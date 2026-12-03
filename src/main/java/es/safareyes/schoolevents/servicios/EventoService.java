@@ -14,7 +14,7 @@ public interface EventoService {
     // 1. Consultas y lecturas
     EventoResponse buscarPorId(Integer id);
 
-    Page<EventoResponse> listarConFiltros(Integer categoria, Evento.estadoevento estado, Pageable pageable);
+    Page<EventoResponse> listarConFiltros(Integer categoria, Evento.estadoevento estado,String titulo ,Pageable pageable);
 
     List<EventoResponse> buscarPorTitulo(String titulo);
     List<EventoResponse> buscarEntreFechas(LocalDateTime desde, LocalDateTime hasta);

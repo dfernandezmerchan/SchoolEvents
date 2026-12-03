@@ -43,14 +43,19 @@ public class EventoServiceImpl implements EventoService {
     public Page<EventoResponse> listarConFiltros(
             Integer idcategoria,
             Evento.estadoevento estado,
+            String titulo,
             Pageable pageable) {
 
         Page<Evento> pagina;
 
-        if (idcategoria != null && estado != null) {
+        if (idcategoria != null && estado != null && titulo != null) {
 
-            pagina = eventoRepository.findByCategoria_IdAndEstadoOrderByFechainiAsc(
-                    idcategoria, estado, pageable);
+//            pagina = eventoRepository.findByCategoria_IdAndEstadoOrderByFechainiAsc(
+//                    idcategoria, estado, pageable);
+
+            pagina = eventoRepository.findByCategoria_IdAndEstadoAndTituloContainingIgnoreCase(
+                    idcategoria,estado,titulo,pageable
+            );
 
         } else if (idcategoria != null) {
 
@@ -62,9 +67,12 @@ public class EventoServiceImpl implements EventoService {
             pagina = eventoRepository.findByEstadoOrderByFechainiAsc(
                     estado, pageable);
 
+        } else if (titulo != null) {
+            pagina = eventoRepository.findByTituloContainingIgnoreCase(titulo, pageable);
         } else {
 
             pagina = eventoRepository.findAllByOrderByFechainiAsc(pageable);
+
         }
 
         return pagina.map(evento -> eventoMapper.aResponse(evento));

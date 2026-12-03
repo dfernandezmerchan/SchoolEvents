@@ -18,6 +18,9 @@ public interface UsuarioService extends UserDetailsService {
     UsuarioResponse actualizar(Integer id, UsuarioRequest request);
     void eliminar(Integer id);
     void registrarUsuario(UsuarioRequest request);
+
+
+
     TokenResponse login(LoginRequest request);
     UserDetails loadUserByUsername(@Nullable String subject);
 }

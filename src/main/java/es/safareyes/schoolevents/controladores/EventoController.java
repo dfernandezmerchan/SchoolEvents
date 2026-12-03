@@ -28,9 +28,10 @@ public class EventoController {
     public ResponseEntity<Page<EventoResponse>> listarEventosFiltros(
             @RequestParam(required = false) Integer categoriaId,
             @RequestParam(required = false) Evento.estadoevento estado,
+            @RequestParam(required = false) String titulo,
             Pageable pageable) {
 
-        Page<EventoResponse> eventos = eventoService.listarConFiltros(categoriaId, estado, pageable);
+        Page<EventoResponse> eventos = eventoService.listarConFiltros(categoriaId, estado, titulo,pageable);
         return ResponseEntity.ok(eventos);
     }
 

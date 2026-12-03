@@ -44,7 +44,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/usuario/login").permitAll()
                         .requestMatchers("/usuario/registro").permitAll()
-                        .anyRequest().authenticated())
+                        .anyRequest().permitAll())//.authenticated IMPORTANTE VOLVER A PONER
                 .addFilterBefore(
                         new JwtAuthenticationFilter(jwtService, usuarioDetailsService),
                         UsernamePasswordAuthenticationFilter.class)

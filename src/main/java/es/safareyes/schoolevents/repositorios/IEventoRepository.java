@@ -109,4 +109,15 @@ public interface IEventoRepository extends JpaRepository<Evento, Integer> {
     @EntityGraph(attributePaths = {"categoria", "cursos", "lugar", "organizador"})
     Page<Evento> findAllByOrderByFechainiAsc(Pageable pageable);
 
+    @EntityGraph(attributePaths = {"categoria", "cursos", "lugar", "organizador"})
+    Page<Evento> findByCategoria_IdAndEstadoAndTituloContainingIgnoreCase(
+            Integer idcategoria,
+            Evento.estadoevento estado,
+            String titulo,
+            Pageable pageable);
+
+    @EntityGraph(attributePaths = {"categoria", "cursos", "lugar", "organizador"})
+    Page<Evento> findByTituloContainingIgnoreCase(String titulo, Pageable pageable);
+
+    Pageable id(Integer id);
 }
