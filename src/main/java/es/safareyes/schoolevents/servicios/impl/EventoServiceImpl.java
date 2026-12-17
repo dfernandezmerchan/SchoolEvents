@@ -57,6 +57,11 @@ public class EventoServiceImpl implements EventoService {
                     idcategoria,estado,titulo,pageable
             );
 
+        } else if (idcategoria != null && estado != null) {
+
+            pagina = eventoRepository.findByCategoria_IdAndEstadoOrderByFechainiAsc(
+                    idcategoria, estado, pageable);
+
         } else if (idcategoria != null) {
 
             pagina = eventoRepository.findByCategoria_IdOrderByFechainiAsc(
