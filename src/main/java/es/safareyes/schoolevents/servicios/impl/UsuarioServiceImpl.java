@@ -45,10 +45,30 @@ public class UsuarioServiceImpl implements UsuarioService {
         }
 
         Usuario nuevoUsuario = usuarioMapper.aEntidad(request);
-        //esto codifica la contraseña que introduce el usuario
+
+        // Codificamos la contraseña
         nuevoUsuario.setPassword(passwordEncoder.encode(request.password()));
+
+        // Asignamos el rol de estudiante
         nuevoUsuario.setRol(Usuario.Rol.ESTUDIANTE);
+
+        // Asignamos la fecha de inscripción
         nuevoUsuario.setFechains(LocalDateTime.now());
+
+        // Buscamos y asignamos el curso
+        if (request.idCurso() != null) {
+
+            Curso cursoEncontrado = cursoRepository.findById(request.idCurso()).orElse(null);
+
+            if (cursoEncontrado == null) {
+                throw new RecursoNoEncontradoException(
+                        "No existe el curso con ID: " + request.idCurso());
+            }
+
+            nuevoUsuario.setCurso(cursoEncontrado);
+        }
+
+        usuarioRepository.save(nuevoUsuario);
 
         usuarioRepository.save(nuevoUsuario);
 
@@ -202,5 +222,24 @@ public class UsuarioServiceImpl implements UsuarioService {
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         return usuarioRepository.findUsuarioByUsernameEqualsIgnoreCase(username);
+    }
+
+    // ACTUALIZAR PREFERENCIA DE MODO OSCURO
+    @Override
+    @Transactional
+    public UsuarioResponse actualizarModoOscuro(Integer id, boolean modoOscuro) {
+
+        Usuario usuario = usuarioRepository.findById(id).orElse(null);
+
+        if (usuario == null) {
+            throw new RecursoNoEncontradoException(
+                    "No existe ningún usuario con ID: " + id);
+        }
+
+        usuario.setModoOscuro(modoOscuro);
+
+        Usuario actualizado = usuarioRepository.save(usuario);
+
+        return usuarioMapper.aResponse(actualizado);
     }
 }

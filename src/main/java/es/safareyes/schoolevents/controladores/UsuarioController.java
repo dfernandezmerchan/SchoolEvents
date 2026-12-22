@@ -1,14 +1,17 @@
 package es.safareyes.schoolevents.controladores;
 
 import es.safareyes.schoolevents.dto.request.LoginRequest;
+import es.safareyes.schoolevents.dto.request.ModoOscuroRequest;
 import es.safareyes.schoolevents.dto.request.UsuarioRequest;
 import es.safareyes.schoolevents.dto.response.TokenResponse;
 import es.safareyes.schoolevents.dto.response.UsuarioResponse;
+import es.safareyes.schoolevents.modelos.Usuario;
 import es.safareyes.schoolevents.servicios.UsuarioService;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -22,13 +25,13 @@ public class UsuarioController {
 
     //REGISTRO
     @PostMapping("/registro")
-    public void registrarUsuario(UsuarioRequest request) {
+    public void registrarUsuario(@RequestBody UsuarioRequest request) {
         usuarioService.registrarUsuario(request);
     }
 
     //LOGIN
     @PostMapping("/login")
-    public TokenResponse login(LoginRequest request){
+    public TokenResponse login(@RequestBody LoginRequest request){
         return usuarioService.login(request);
     }
 
@@ -66,6 +69,33 @@ public class UsuarioController {
     public ResponseEntity<Void> eliminar(@PathVariable Integer id) {
         usuarioService.eliminar(id);
         return ResponseEntity.noContent().build();
+    }
+
+
+    //pagina de perfil de usuario autenticado
+    @GetMapping("/perfil")
+    public ResponseEntity<UsuarioResponse> obtenerPerfil(Authentication authentication) {
+
+        Usuario usuario = (Usuario) authentication.getPrincipal();
+
+        UsuarioResponse respuesta = usuarioService.buscarPorId(usuario.getId());
+
+        return ResponseEntity.ok(respuesta);
+    }
+
+    @PutMapping("/preferencias/modo-oscuro")
+    public ResponseEntity<UsuarioResponse> actualizarModoOscuro(
+            @RequestBody ModoOscuroRequest request,
+            Authentication authentication) {
+
+        Usuario usuario = (Usuario) authentication.getPrincipal();
+
+        UsuarioResponse respuesta = usuarioService.actualizarModoOscuro(
+                usuario.getId(),
+                request.modoOscuro()
+        );
+
+        return ResponseEntity.ok(respuesta);
     }
 
 }

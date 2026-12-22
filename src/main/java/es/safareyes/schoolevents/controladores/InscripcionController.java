@@ -6,6 +6,7 @@ import es.safareyes.schoolevents.dto.response.InscripcionResponse;
 import es.safareyes.schoolevents.dto.response.ParticipacionCursoResponse;
 import es.safareyes.schoolevents.dto.response.ParticipacionInformeResponse;
 import es.safareyes.schoolevents.modelos.Evento;
+import es.safareyes.schoolevents.modelos.Usuario;
 import es.safareyes.schoolevents.servicios.InscripcionService;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -13,6 +14,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
@@ -67,6 +69,19 @@ public class InscripcionController {
 
         List<InscripcionResponse> inscripciones =
                 inscripcionService.agendaUsuario(usuarioId, tipo);
+
+        return ResponseEntity.ok(inscripciones);
+    }
+
+    // MIS EVENTOS DEL USUARIO AUTENTICADO
+    @GetMapping("/mis-eventos")
+    public ResponseEntity<List<InscripcionResponse>> misEventos(
+            Authentication autenticacion) {
+
+        Usuario usuario = (Usuario) autenticacion.getPrincipal();
+
+        List<InscripcionResponse> inscripciones =
+                inscripcionService.agendaUsuario(usuario.getId(), null);
 
         return ResponseEntity.ok(inscripciones);
     }

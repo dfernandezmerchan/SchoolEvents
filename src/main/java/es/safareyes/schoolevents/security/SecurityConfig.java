@@ -42,9 +42,10 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/usuario/login").permitAll()
-                        .requestMatchers("/usuario/registro").permitAll()
-                        .anyRequest().permitAll())//.authenticated IMPORTANTE VOLVER A PONER
+                        .requestMatchers("/api/v1/usuario/login").permitAll()
+                        .requestMatchers("/api/v1/usuario/registro").permitAll()
+                        .requestMatchers("/api/v1/inscripciones/mis-eventos").authenticated()
+                        .anyRequest().authenticated())//.permitall
                 .addFilterBefore(
                         new JwtAuthenticationFilter(jwtService, usuarioDetailsService),
                         UsernamePasswordAuthenticationFilter.class)

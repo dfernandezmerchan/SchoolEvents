@@ -77,6 +77,9 @@ public class Usuario implements UserDetails {
         return UserDetails.super.isEnabled();
     }
 
+    @Column(name = "modo_oscuro", nullable = false)
+    private boolean modoOscuro = false;
+
     public enum Rol{ESTUDIANTE, ORGANIZADOR , ADMINISTRADOR};
     @Enumerated(EnumType.ORDINAL)
     @Column(name = "rol")

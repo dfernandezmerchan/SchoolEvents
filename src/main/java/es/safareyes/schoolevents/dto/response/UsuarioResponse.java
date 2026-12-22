@@ -15,6 +15,7 @@ public record UsuarioResponse(
         LocalDate fechanac,
         LocalDateTime fechains,
         Usuario.Rol rol,
+        boolean modoOscuro,
 
         // Dato aplanado de la relación con Curso
         String curso // Muestra el nombre del curso (ej: "2º DAW")

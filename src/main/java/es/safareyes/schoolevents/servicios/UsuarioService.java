@@ -18,7 +18,7 @@ public interface UsuarioService extends UserDetailsService {
     UsuarioResponse actualizar(Integer id, UsuarioRequest request);
     void eliminar(Integer id);
     void registrarUsuario(UsuarioRequest request);
-
+    UsuarioResponse actualizarModoOscuro(Integer id, boolean modoOscuro);
 
 
     TokenResponse login(LoginRequest request);

@@ -15,6 +15,7 @@ public interface UsuarioMapper {
     @Mapping(target="password", ignore = true) //se ignora la contraseña ya que se va a encriptar
     @Mapping(target="rol", ignore= true)
 
+
     Usuario aEntidad(UsuarioRequest request);
 
     @Mapping(target = "curso", source = "curso.nombre")
