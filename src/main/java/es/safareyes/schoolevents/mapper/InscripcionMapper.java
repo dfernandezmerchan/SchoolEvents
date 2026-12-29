@@ -15,6 +15,7 @@ public interface InscripcionMapper {
     @Mapping(target = "usuario", ignore = true)
     Inscripcion aEntidad(InscripcionRequest request);
 
+    @Mapping(target = "idEvento", source = "evento.id")
     @Mapping(target = "tituloEvento", source = "evento.titulo")
     @Mapping(target = "nombreUsuario", source = "usuario.nombre")
     InscripcionResponse aResponse(Inscripcion entidad);

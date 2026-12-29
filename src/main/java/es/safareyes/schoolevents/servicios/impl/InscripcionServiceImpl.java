@@ -95,7 +95,14 @@ public class InscripcionServiceImpl implements InscripcionService {
                 );
 
         if (inscripcionExistente.isPresent()) {
-            return inscripcionMapper.aResponse(inscripcionExistente.get());
+
+            Inscripcion existente = inscripcionExistente.get();
+
+            if (existente.getEstado() != Inscripcion.estadoinscripcion.CANCELADA) {
+                return inscripcionMapper.aResponse(existente);
+            }
+
+            inscripcionRepository.delete(existente);
         }
 
         //Convertir el DTO Request a la entidad Inscripcion

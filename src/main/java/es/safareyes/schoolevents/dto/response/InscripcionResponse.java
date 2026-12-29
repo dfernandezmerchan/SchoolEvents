@@ -5,10 +5,9 @@ import java.time.LocalDateTime;
 
 public record InscripcionResponse(
         Integer id,
+        Integer idEvento,
         estadoinscripcion estado,
         LocalDateTime fecha,
-
-        // Datos aplanados de las relaciones
-        String tituloEvento,  // Aplanado: coge evento.getTitulo()
-        String nombreUsuario  // Aplanado: coge usuario.getNombre()
+        String tituloEvento,
+        String nombreUsuario
 ) {}
